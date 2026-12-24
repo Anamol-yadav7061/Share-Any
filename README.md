@@ -4,11 +4,10 @@
 
 <br />
 
-<!-- Replace OWNER/SHARE-ANY with your GitHub repository slug (auto-updated on first stable release by update-readme.yml) -->
-[![Latest Release](https://img.shields.io/github/v/release/OWNER/SHARE-ANY?style=flat-square&color=373B43&labelColor=202329&label=latest%20release)](https://github.com/OWNER/SHARE-ANY/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/Anamol-yadav7061/Share-Any?style=flat-square&color=373B43&labelColor=202329&label=latest%20release)](https://github.com/Anamol-yadav7061/Share-Any/releases/latest)
 [![Version](https://img.shields.io/badge/version-1.0.0-A1A1AA?style=flat-square&labelColor=202329)](#platform-downloads)
 [![License](https://img.shields.io/badge/license-MIT-F3F4F6?style=flat-square&labelColor=202329)](LICENSE)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/OWNER/SHARE-ANY/release.yml?style=flat-square&labelColor=202329&label=release%20ci)](.github/workflows/release.yml)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/Anamol-yadav7061/Share-Any/release.yml?style=flat-square&labelColor=202329&label=release%20ci)](.github/workflows/release.yml)
 
 <br />
 
@@ -90,15 +89,15 @@ Whether you are moving files over Local Wi-Fi with zero internet, connecting ove
 ## Platform Downloads
 
 <!-- RELEASE_SECTION_START -->
-> **Pending First Tagged Release:** Release binaries are built and attached automatically by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a stable semantic version tag (e.g., `v1.0.0`) is pushed to GitHub. No unverified or fabricated download links are listed here.
+> **Release Artifacts:** Installers and APKs are built and attached automatically by [`.github/workflows/release.yml`](.github/workflows/release.yml) when a semantic version tag (e.g., `v1.0.0`) is pushed or the **Release** workflow is run manually. Once published, [`.github/workflows/update-readme.yml`](.github/workflows/update-readme.yml) replaces this table with direct release asset links and sizes.
 
-| Platform | Expected Package | Where It Appears |
-|---|---|---|
-| **Android 7.0+ (API 24+)** | `share-any-android-vX.Y.Z.apk` (or `-debug.apk` if keystore secrets are unset) | [Latest Release](https://github.com/OWNER/SHARE-ANY/releases) |
-| **Windows 10 / 11** | `.msi` & NSIS `.exe` installer | [Latest Release](https://github.com/OWNER/SHARE-ANY/releases) |
-| **macOS** | `.dmg` disk image | [Latest Release](https://github.com/OWNER/SHARE-ANY/releases) |
-| **Linux** | `.AppImage` & `.deb` packages | [Latest Release](https://github.com/OWNER/SHARE-ANY/releases) |
-| **Checksums** | `SHA256SUMS.txt` | [Latest Release](https://github.com/OWNER/SHARE-ANY/releases) |
+| Platform | Package Formats | CI Workflow | Downloads |
+|---|---|---|---|
+| **Android 7.0+ (API 24+)** | `share-any-android-vX.Y.Z.apk` (or `-debug.apk` if keystore secrets are unset) | [`build-android.yml`](.github/workflows/build-android.yml) | [Releases](https://github.com/Anamol-yadav7061/Share-Any/releases) |
+| **Windows 10 / 11** | `.msi` & NSIS `.exe` installer | [`build-windows.yml`](.github/workflows/build-windows.yml) | [Releases](https://github.com/Anamol-yadav7061/Share-Any/releases) |
+| **macOS** | `.dmg` disk image | [`build-macos.yml`](.github/workflows/build-macos.yml) | [Releases](https://github.com/Anamol-yadav7061/Share-Any/releases) |
+| **Linux** | `.AppImage` & `.deb` packages | [`build-linux.yml`](.github/workflows/build-linux.yml) | [Releases](https://github.com/Anamol-yadav7061/Share-Any/releases) |
+| **Checksums** | `SHA256SUMS.txt` | [`release.yml`](.github/workflows/release.yml) | [Releases](https://github.com/Anamol-yadav7061/Share-Any/releases) |
 <!-- RELEASE_SECTION_END -->
 
 ---
@@ -129,7 +128,7 @@ Whether you are moving files over Local Wi-Fi with zero internet, connecting ove
 
 ### 1. Android App (`/app`)
 ```bash
-# Requires JDK 17+ and Android SDK
+# Requires JDK 21+ and Android SDK
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
 ```
@@ -245,4 +244,4 @@ Released under the [MIT License](LICENSE).
 
 - **Maintainer:** SHARE ANY Team
 - **Email:** [anamolsir7061@gmail.com](mailto:anamolsir7061@gmail.com)
-- **Issues & Feature Requests:** [GitHub Issues](https://github.com/OWNER/SHARE-ANY/issues)
+- **Issues & Feature Requests:** [GitHub Issues](https://github.com/Anamol-yadav7061/Share-Any/issues)

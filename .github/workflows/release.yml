@@ -77,6 +77,10 @@ jobs:
           test -f desktop/src-tauri/icons/icon.icns
           test -f web-receiver/index.html
           test -f app/build.gradle.kts
+          test -f gradlew
+          test -f gradlew.bat
+          test -f gradle/wrapper/gradle-wrapper.jar
+          test -f gradle/wrapper/gradle-wrapper.properties
           test -f README.md
 
   build-android:
