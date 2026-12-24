@@ -97,7 +97,48 @@ jobs:
           if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
             tr -d '\r\n' < debug.keystore.base64 | base64 --decode > debug.keystore
           fi
+          if [ ! -f debug.keystore ]; then
+            echo "debug.keystore not found; generating a temporary CI debug keystore."
+            keytool -genkeypair -v               -keystore debug.keystore               -storepass android               -alias androiddebugkey               -keypass android               -keyalg RSA -keysize 2048 -validity 10000               -dname \"CN=Android Debug,O=Android,C=US\"
+          fi
           test -f debug.keystore
+
+      - name: Ensure google-services.json exists for CI builds
+        run: |
+          if [ ! -f app/google-services.json ]; then
+            cat > app/google-services.json << 'JSON'
+          {
+            "project_info": {
+              "project_number": "000000000000",
+              "project_id": "ci-placeholder",
+              "storage_bucket": "ci-placeholder.appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:000000000000:android:0000000000000000",
+                  "android_client_info": {
+                    "package_name": "com.aistudio.shareany.qvtnrk"
+                  }
+                },
+                "oauth_client": [],
+                "api_key": [
+                  {
+                    "current_key": "CI_PLACEHOLDER_KEY"
+                  }
+                ],
+                "services": {
+                  "appinvite_service": {
+                    "other_platform_oauth_client": []
+                  }
+                }
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+            echo "Created placeholder app/google-services.json for CI build."
+          fi
 
       - name: Ensure gradlew is executable and verify Gradle version
         run: |
