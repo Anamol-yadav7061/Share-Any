@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">SHARE ANY</string>
+    <string name="brand_wordmark">SHARE ANY</string>
+    <string name="brand_tagline">ऑनलाइन और ऑफलाइन फाइल शेयरिंग। रिसीवर ऐप की ज़रूरत नहीं।</string>
+    <string name="nav_home">होम</string>
+    <string name="nav_send">भेजें</string>
+    <string name="nav_receive">प्राप्त करें</string>
+    <string name="nav_history">इतिहास</string>
+    <string name="nav_tools">इनबॉक्स</string>
+    <string name="nav_settings">सेटिंग्स</string>
+    <string name="action_sign_in_google">Google से साइन इन करें</string>
+    <string name="action_sign_out">साइन आउट</string>
+    <string name="action_send_files">फाइलें भेजें</string>
+    <string name="action_receive_files">फाइलें प्राप्त करें</string>
+    <string name="action_offline_transfer">ऑफलाइन ट्रांसफर</string>
+    <string name="action_online_transfer">ऑनलाइन ट्रांसफर</string>
+    <string name="action_scan_qr">QR स्कैन करें</string>
+    <string name="action_clipboard">क्लिपबोर्ड</string>
+    <string name="action_copy">कॉपी करें</string>
+    <string name="action_share">शेयर करें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_retry">पुनः प्रयास</string>
+    <string name="action_delete">हटाएं</string>
+    <string name="action_close">बंद करें</string>
+</resources>

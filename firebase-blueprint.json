@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and device identity for Share Any.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown to receivers." },
+        "deviceName": { "type": "string", "description": "Device label advertised on local Wi-Fi." },
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT", "SYSTEM"] },
+        "onlineEndpointUrl": { "type": "string", "description": "Optional user-configured HTTPS upload endpoint." },
+        "defaultExpiryMinutes": { "type": "integer", "description": "Default expiration in minutes." },
+        "defaultDownloadLimit": { "type": "integer", "description": "Default download limit (0 = unlimited)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "deviceName", "themeMode", "createdAt", "updatedAt"]
+    },
+    "TransferRecord": {
+      "title": "TransferRecord",
+      "description": "Historical and tracked record for sent or received files.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fileName": { "type": "string" },
+        "fileSize": { "type": "integer" },
+        "mimeType": { "type": "string" },
+        "category": { "type": "string", "enum": ["PHOTO", "VIDEO", "MUSIC", "DOCUMENT", "PDF", "ARCHIVE", "APK", "TEXT", "OTHER"] },
+        "mode": { "type": "string", "enum": ["OFFLINE_HTTP", "OFFLINE_WIFI_DIRECT", "ONLINE_LINK", "CLIPBOARD"] },
+        "direction": { "type": "string", "enum": ["SENT", "RECEIVED"] },
+        "status": { "type": "string", "enum": ["QUEUED", "ACTIVE", "PAUSED", "COMPLETED", "FAILED", "CANCELLED", "EXPIRED"] },
+        "sha256": { "type": "string" },
+        "peerDeviceName": { "type": "string" },
+        "shareUrl": { "type": "string" },
+        "localPath": { "type": "string" },
+        "errorMessage": { "type": "string" },
+        "expiresAtMillis": { "type": "integer" },
+        "downloadCount": { "type": "integer" },
+        "downloadLimit": { "type": "integer" },
+        "passwordProtected": { "type": "boolean" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "fileName", "fileSize", "mimeType", "category", "mode", "direction", "status", "downloadCount", "downloadLimit", "passwordProtected", "favorite", "createdAt", "updatedAt"]
+    },
+    "ClipboardItem": {
+      "title": "ClipboardItem",
+      "description": "Shared text, URL, or short message synced across devices and local web receiver.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "kind": { "type": "string", "enum": ["TEXT", "LINK", "MESSAGE"] },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "content", "kind", "favorite", "createdAt", "updatedAt"]
+    },
+    "OnlineShareSession": {
+      "title": "OnlineShareSession",
+      "description": "Temporary share link metadata with expiration, password hash, and download limits.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shareCode": { "type": "string" },
+        "summaryName": { "type": "string" },
+        "totalSize": { "type": "integer" },
+        "itemCount": { "type": "integer" },
+        "expiresAtMillis": { "type": "integer" },
+        "downloadLimit": { "type": "integer" },
+        "downloadCount": { "type": "integer" },
+        "passwordProtected": { "type": "boolean" },
+        "passwordHash": { "type": "string" },
+        "shareUrl": { "type": "string" },
+        "sha256Summary": { "type": "string" },
+        "storageMode": { "type": "string", "enum": ["EXTERNAL_HTTPS", "LOCAL_LAN", "METADATA_ONLY"] },
+        "note": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "shareCode", "summaryName", "totalSize", "itemCount", "expiresAtMillis", "downloadLimit", "downloadCount", "passwordProtected", "storageMode", "active", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user device settings and theme profile."
+    },
+    "/users/{userId}/transfers/{transferId}": {
+      "schema": { "$ref": "#/entities/TransferRecord" },
+      "description": "Per-user history of sent and received file transfers."
+    },
+    "/users/{userId}/clips/{clipId}": {
+      "schema": { "$ref": "#/entities/ClipboardItem" },
+      "description": "Per-user shared clipboard texts, links, and messages."
+    },
+    "/users/{userId}/shares/{shareId}": {
+      "schema": { "$ref": "#/entities/OnlineShareSession" },
+      "description": "Per-user temporary share link sessions and metadata."
+    }
+  }
+}

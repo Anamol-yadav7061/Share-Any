@@ -1,0 +1,58 @@
+name: Update README Downloads
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-readme-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-readme:
+    name: Sync Latest Stable Release Into README
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Fetch latest stable release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/${REPO}/releases/latest" > latest-release.json
+
+      - name: Update README release links and badges
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          node .github/scripts/update-readme-release.mjs \
+            --readme README.md \
+            --release latest-release.json \
+            --repo "$REPO"
+
+      - name: Commit updated README if changed
+        run: |
+          rm -f latest-release.json
+          if git diff --quiet README.md; then
+            echo "README.md is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: update README downloads for latest stable release"
+          git push

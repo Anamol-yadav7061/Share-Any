@@ -1,0 +1,27 @@
+name: Feature Request
+description: Propose a new capability or improvement for SHARE ANY
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the feature and the problem it solves.
+    validations:
+      required: true
+  - type: checkboxes
+    id: platforms
+    attributes:
+      label: Affected Platforms
+      options:
+        - label: Android
+        - label: Windows 10/11
+        - label: macOS
+        - label: Linux
+        - label: Web Receiver / Shared Protocol v1
+  - type: textarea
+    id: notes
+    attributes:
+      label: Security / Offline Compatibility Notes
+      description: Explain how this preserves zero-install browser receiving and neutral grey UI standards.

@@ -1,0 +1,53 @@
+name: Bug Report
+description: Report a bug or transfer issue in SHARE ANY
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - Windows 10/11
+        - macOS
+        - Linux
+        - Web Receiver (Browser)
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Transfer Mode
+      options:
+        - Offline Local Wi-Fi
+        - Offline Mobile Hotspot
+        - Offline Wi-Fi Direct (Android)
+        - Online HTTPS Link
+        - Installed App / APK Export
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App Version / Tag
+      placeholder: "e.g. v1.0.0"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clearly describe the issue and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open SHARE ANY
+        2. ...
+    validations:
+      required: true

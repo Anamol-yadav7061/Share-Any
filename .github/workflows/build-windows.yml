@@ -1,0 +1,93 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "web-receiver/**"
+      - ".github/workflows/build-windows.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "web-receiver/**"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v1.0.0)"
+        type: string
+        required: false
+        default: ""
+    outputs:
+      artifact_name:
+        description: "Uploaded artifact name"
+        value: ${{ jobs.windows.outputs.artifact_name }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Build Windows Desktop Installers
+    runs-on: windows-latest
+    timeout-minutes: 30
+    outputs:
+      artifact_name: share-any-windows
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Validate Tauri Rust crate
+        working-directory: desktop/src-tauri
+        run: cargo check --locked || cargo check
+
+      - name: Build Windows installers (MSI & NSIS)
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@2 build --bundles msi,nsis
+
+      - name: Stage Windows artifacts and checksums
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-windows | Out-Null
+          $bundles = Get-ChildItem -Path "desktop/src-tauri/target/release/bundle" -Recurse -Include *.msi,*.exe -File
+          if (-not $bundles -or $bundles.Count -eq 0) {
+            Write-Error "No Windows installer bundles (.msi / .exe) were produced."
+            exit 1
+          }
+          foreach ($file in $bundles) {
+            Copy-Item $file.FullName -Destination "dist-windows/$($file.Name)"
+          }
+          Get-ChildItem -Path dist-windows -File | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)"
+          } | Set-Content -Path "dist-windows/windows.sha256" -Encoding utf8
+          Get-ChildItem dist-windows
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: share-any-windows
+          path: dist-windows/*
+          if-no-files-found: error
+          retention-days: 30

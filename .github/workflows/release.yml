@@ -1,0 +1,152 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Semantic version tag to publish (e.g. v1.0.0 or v1.1.0-beta.1)"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Validate Tag & Run Checks
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+      make_latest: ${{ steps.meta.outputs.make_latest }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate semantic version tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "make_latest=true" >> "$GITHUB_OUTPUT"
+            echo "Detected stable release tag: $TAG"
+          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc|pre)\.[0-9]+$ ]]; then
+            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
+            echo "make_latest=false" >> "$GITHUB_OUTPUT"
+            echo "Detected pre-release tag: $TAG"
+          else
+            echo "::error::Invalid version tag '$TAG'. Use vX.Y.Z or vX.Y.Z-(alpha|beta|rc|pre).N"
+            exit 1
+          fi
+
+      - name: Check web receiver and automation scripts syntax
+        run: |
+          node --check web-receiver/server.js
+          node --check .github/scripts/generate-release-notes.mjs
+          node --check .github/scripts/update-readme-release.mjs
+
+      - name: Verify required protocol and project files exist
+        run: |
+          test -f shared-protocol/PROTOCOL.md
+          test -f desktop/src-tauri/tauri.conf.json
+          test -f app/build.gradle.kts
+          test -f README.md
+
+  build-android:
+    needs: verify
+    uses: ./.github/workflows/build-android.yml
+    with:
+      version: ${{ needs.verify.outputs.tag }}
+      build_release: true
+
+  build-windows:
+    needs: verify
+    uses: ./.github/workflows/build-windows.yml
+    with:
+      version: ${{ needs.verify.outputs.tag }}
+
+  build-macos:
+    needs: verify
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      version: ${{ needs.verify.outputs.tag }}
+
+  build-linux:
+    needs: verify
+    uses: ./.github/workflows/build-linux.yml
+    with:
+      version: ${{ needs.verify.outputs.tag }}
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [verify, build-android, build-windows, build-macos, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Download all verified build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate unified SHA256SUMS.txt
+        run: |
+          cd dist
+          rm -f android.sha256 windows.sha256 macos.sha256 linux.sha256 SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+
+      - name: Generate structured release notes
+        env:
+          RELEASE_TAG: ${{ needs.verify.outputs.tag }}
+          REPO: ${{ github.repository }}
+          IS_PRERELEASE: ${{ needs.verify.outputs.is_prerelease }}
+        run: |
+          node .github/scripts/generate-release-notes.mjs \
+            --tag "$RELEASE_TAG" \
+            --repo "$REPO" \
+            --dist dist \
+            --prerelease "$IS_PRERELEASE" \
+            --out release-notes.md
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.verify.outputs.tag }}
+          name: "SHARE ANY ${{ needs.verify.outputs.tag }}"
+          body_path: release-notes.md
+          prerelease: ${{ needs.verify.outputs.is_prerelease == 'true' }}
+          make_latest: ${{ needs.verify.outputs.make_latest }}
+          fail_on_unmatched_files: true
+          files: dist/*

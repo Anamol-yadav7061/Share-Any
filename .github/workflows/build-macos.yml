@@ -1,0 +1,86 @@
+name: Build macOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "web-receiver/**"
+      - ".github/workflows/build-macos.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "web-receiver/**"
+      - ".github/workflows/build-macos.yml"
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v1.0.0)"
+        type: string
+        required: false
+        default: ""
+    outputs:
+      artifact_name:
+        description: "Uploaded artifact name"
+        value: ${{ jobs.macos.outputs.artifact_name }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    name: Build macOS Desktop App
+    runs-on: macos-latest
+    timeout-minutes: 30
+    outputs:
+      artifact_name: share-any-macos
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Validate Tauri Rust crate
+        working-directory: desktop/src-tauri
+        run: cargo check --locked || cargo check
+
+      - name: Build macOS DMG bundle
+        working-directory: desktop
+        run: npx --yes @tauri-apps/cli@2 build --bundles dmg
+
+      - name: Stage macOS artifacts and checksums
+        run: |
+          mkdir -p dist-macos
+          find desktop/src-tauri/target/release/bundle -type f -name "*.dmg" -exec cp {} dist-macos/ \;
+          if [ -z "$(ls -A dist-macos)" ]; then
+            echo "::error::No macOS .dmg installer was produced."
+            exit 1
+          fi
+          (cd dist-macos && shasum -a 256 *.dmg > macos.sha256)
+          ls -lh dist-macos
+
+      - name: Upload macOS build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: share-any-macos
+          path: dist-macos/*
+          if-no-files-found: error
+          retention-days: 30

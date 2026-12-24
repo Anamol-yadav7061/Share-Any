@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="100%" role="img" aria-label="SHARE ANY neutral grey Dark and Light design token preview">
+  <title>SHARE ANY — Neutral Grey Design System Preview (Not a Screenshot)</title>
+  <defs>
+    <style>
+      .label { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+      .heading { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 600; font-size: 14px; }
+      .shimmer { animation: pulse 2.6s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="280" rx="16" fill="#17191D" stroke="#373B43" stroke-width="1"/>
+  <text x="28" y="34" fill="#A1A1AA" class="label">DESIGN SYSTEM TOKEN SCHEMATIC (DARK / LIGHT / SYSTEM) — NOT A FABRICATED SCREENSHOT</text>
+
+  <!-- Dark Mode Panel -->
+  <rect x="28" y="52" width="440" height="202" rx="12" fill="#17191D" stroke="#373B43" stroke-width="1.4"/>
+  <rect x="44" y="68" width="408" height="44" rx="8" fill="#202329" stroke="#373B43"/>
+  <text x="60" y="95" fill="#F3F4F6" class="heading">Dark Mode</text>
+  <text x="436" y="95" text-anchor="end" fill="#737780" class="label">#17191D / #202329 / #272B31</text>
+
+  <rect x="44" y="126" width="198" height="110" rx="8" fill="#272B31" stroke="#373B43"/>
+  <rect x="60" y="142" width="84" height="10" rx="5" fill="#F3F4F6" class="shimmer"/>
+  <rect x="60" y="162" width="142" height="8" rx="4" fill="#A1A1AA"/>
+  <rect x="60" y="178" width="110" height="8" rx="4" fill="#737780"/>
+  <rect x="60" y="200" width="90" height="22" rx="6" fill="#F3F4F6"/>
+
+  <rect x="254" y="126" width="198" height="110" rx="8" fill="#272B31" stroke="#373B43"/>
+  <rect x="270" y="142" width="60" height="16" rx="4" fill="#202329" stroke="#373B43"/>
+  <text x="300" y="154" text-anchor="middle" fill="#A1A1AA" class="label">Border</text>
+  <text x="270" y="178" fill="#F3F4F6" class="label">Primary   #F3F4F6</text>
+  <text x="270" y="198" fill="#A1A1AA" class="label">Secondary #A1A1AA</text>
+  <text x="270" y="218" fill="#737780" class="label">Muted     #737780</text>
+
+  <!-- Light Mode Panel -->
+  <rect x="492" y="52" width="440" height="202" rx="12" fill="#F1F2F4" stroke="#E1E3E7" stroke-width="1.4"/>
+  <rect x="508" y="68" width="408" height="44" rx="8" fill="#FFFFFF" stroke="#E1E3E7"/>
+  <text x="524" y="95" fill="#202124" class="heading">Light Mode</text>
+  <text x="900" y="95" text-anchor="end" fill="#858A92" class="label">#F1F2F4 / #FFFFFF / #E1E3E7</text>
+
+  <rect x="508" y="126" width="198" height="110" rx="8" fill="#FFFFFF" stroke="#E1E3E7"/>
+  <rect x="524" y="142" width="84" height="10" rx="5" fill="#202124" class="shimmer"/>
+  <rect x="524" y="162" width="142" height="8" rx="4" fill="#666B73"/>
+  <rect x="524" y="178" width="110" height="8" rx="4" fill="#858A92"/>
+  <rect x="524" y="200" width="90" height="22" rx="6" fill="#202124"/>
+
+  <rect x="718" y="126" width="198" height="110" rx="8" fill="#FFFFFF" stroke="#E1E3E7"/>
+  <rect x="734" y="142" width="60" height="16" rx="4" fill="#F1F2F4" stroke="#E1E3E7"/>
+  <text x="764" y="154" text-anchor="middle" fill="#666B73" class="label">Border</text>
+  <text x="734" y="178" fill="#202124" class="label">Primary   #202124</text>
+  <text x="734" y="198" fill="#666B73" class="label">Secondary #666B73</text>
+  <text x="734" y="218" fill="#858A92" class="label">Muted     #858A92</text>
+</svg>

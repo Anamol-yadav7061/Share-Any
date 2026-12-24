@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">SHARE ANY</string>
+    <string name="brand_wordmark">SHARE ANY</string>
+    <string name="brand_tagline">Universal online and offline file transfer. No receiver app required.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_send">Send</string>
+    <string name="nav_receive">Receive</string>
+    <string name="nav_history">Activity</string>
+    <string name="nav_tools">Inbox</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_send_files">Send Files</string>
+    <string name="action_receive_files">Receive Files</string>
+    <string name="action_offline_transfer">Offline Transfer</string>
+    <string name="action_online_transfer">Online Transfer</string>
+    <string name="action_scan_qr">Scan QR</string>
+    <string name="action_clipboard">Clipboard</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_share">Share</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_close">Close</string>
+</resources>

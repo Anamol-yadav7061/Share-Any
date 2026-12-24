@@ -1,0 +1,6 @@
+{
+  "name": "SHARE ANY",
+  "description": "Independent cross-platform online and offline file sharing with zero-install browser receiving, QR codes, SHA-256 verification, Shared Inbox, and optional cloud history sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

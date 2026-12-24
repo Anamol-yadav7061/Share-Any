@@ -1,0 +1,144 @@
+name: Build Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/build-android.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/build-android.yml"
+  workflow_dispatch:
+    inputs:
+      build_release:
+        description: "Build signed release APK (requires keystore secrets)"
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v1.0.0)"
+        type: string
+        required: false
+        default: ""
+      build_release:
+        description: "Attempt signed release APK when signing secrets exist"
+        type: boolean
+        required: false
+        default: true
+    outputs:
+      artifact_name:
+        description: "Uploaded artifact name"
+        value: ${{ jobs.android.outputs.artifact_name }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Test & Build Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      artifact_name: share-any-android
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Ensure gradlew is executable
+        run: chmod +x ./gradlew
+
+      - name: Run Android unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Check optional release signing secrets
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$STORE_PASS" ] && [ -n "$KEY_PASS" ]; then
+            echo "has_release_signing=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_release_signing=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Decode release keystore
+        if: inputs.build_release == true && steps.signing.outputs.has_release_signing == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "${GITHUB_WORKSPACE}/my-upload-key.jks"
+          echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed release APK
+        if: inputs.build_release == true && steps.signing.outputs.has_release_signing == 'true'
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Build debug APK (fallback when release keystore secrets are not set)
+        if: inputs.build_release != true || steps.signing.outputs.has_release_signing != 'true'
+        run: |
+          if [ "${{ inputs.build_release }}" = "true" ]; then
+            echo "::warning::Release signing secrets (ANDROID_KEYSTORE_BASE64, STORE_PASSWORD, KEY_PASSWORD) are not configured; building installable debug APK instead."
+          fi
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Stage APK and SHA-256 checksum
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p dist-android
+          TAG_SUFFIX="${VERSION:-dev}"
+          if [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            OUT="dist-android/share-any-android-${TAG_SUFFIX}.apk"
+            cp "app/build/outputs/apk/release/app-release.apk" "$OUT"
+          elif [ -f "app/build/outputs/apk/debug/app-debug.apk" ]; then
+            OUT="dist-android/share-any-android-${TAG_SUFFIX}-debug.apk"
+            cp "app/build/outputs/apk/debug/app-debug.apk" "$OUT"
+          else
+            echo "::error::No APK artifact was generated."
+            exit 1
+          fi
+          (cd dist-android && sha256sum *.apk > android.sha256)
+          ls -lh dist-android
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "${GITHUB_WORKSPACE}/my-upload-key.jks"
+
+      - name: Upload Android build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: share-any-android
+          path: dist-android/*
+          if-no-files-found: error
+          retention-days: 30
