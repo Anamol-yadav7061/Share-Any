@@ -58,9 +58,21 @@ jobs:
         with:
           workspaces: desktop/src-tauri
 
+      - name: Verify Tauri build script, icons, and frontend
+        shell: pwsh
+        run: |
+          foreach ($p in @("desktop/src-tauri/build.rs","desktop/src-tauri/tauri.conf.json","desktop/src-tauri/icons/icon.ico","web-receiver/index.html")) {
+            if (-not (Test-Path $p)) { Write-Error "Missing required file: $p"; exit 1 }
+          }
+
       - name: Validate Tauri Rust crate
-        working-directory: desktop/src-tauri
-        run: cargo check --locked || cargo check
+        shell: pwsh
+        run: |
+          if (Test-Path "desktop/src-tauri/Cargo.lock") {
+            cargo check --locked --manifest-path desktop/src-tauri/Cargo.toml
+          } else {
+            cargo check --manifest-path desktop/src-tauri/Cargo.toml
+          }
 
       - name: Build Windows installers (MSI & NSIS)
         working-directory: desktop

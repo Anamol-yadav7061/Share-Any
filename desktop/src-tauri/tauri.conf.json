@@ -7,11 +7,13 @@
     "frontendDist": "../../web-receiver"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
+        "label": "main",
         "title": "SHARE ANY",
-        "width": 980,
-        "height": 680,
+        "width": 1080,
+        "height": 720,
         "minWidth": 640,
         "minHeight": 480
       }
@@ -22,6 +24,13 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["msi", "nsis", "dmg", "appimage", "deb"]
+    "targets": ["msi", "nsis", "dmg", "appimage", "deb"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
   }
 }

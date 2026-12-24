@@ -58,9 +58,20 @@ jobs:
         with:
           workspaces: desktop/src-tauri
 
+      - name: Verify Tauri build script, icons, and frontend
+        run: |
+          test -f desktop/src-tauri/build.rs
+          test -f desktop/src-tauri/tauri.conf.json
+          test -f desktop/src-tauri/icons/icon.icns
+          test -f web-receiver/index.html
+
       - name: Validate Tauri Rust crate
-        working-directory: desktop/src-tauri
-        run: cargo check --locked || cargo check
+        run: |
+          if [ -f desktop/src-tauri/Cargo.lock ]; then
+            cargo check --locked --manifest-path desktop/src-tauri/Cargo.toml
+          else
+            cargo check --manifest-path desktop/src-tauri/Cargo.toml
+          fi
 
       - name: Build macOS DMG bundle
         working-directory: desktop

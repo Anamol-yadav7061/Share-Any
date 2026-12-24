@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SHARE ANY</title>
+  <style>
+    :root {
+      --bg: #0B0C0E;
+      --sidebar: #101215;
+      --sec: #14161A;
+      --card: #191C21;
+      --elev: #22262D;
+      --border: #2C313A;
+      --border-strong: #3E4450;
+      --text: #F5F6F8;
+      --sub: #A7ACB6;
+      --muted: #6F7580;
+      --accent: #F4F5F7;
+      --on-accent: #0B0C0E;
+      --ok: #4FB27A;
+      --bar: #D6DAE2;
+    }
+    body.light {
+      --bg: #F4F6FA;
+      --sidebar: #FFFFFF;
+      --sec: #EDF1F7;
+      --card: #FFFFFF;
+      --elev: #E7ECF4;
+      --border: #DCE2EC;
+      --border-strong: #C5CEE0;
+      --text: #111827;
+      --sub: #4B5565;
+      --muted: #707A8B;
+      --accent: #1D63ED;
+      --on-accent: #FFFFFF;
+      --ok: #1B8A57;
+      --bar: #2563EB;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+    .shell { display: flex; min-height: 100vh; }
+    aside {
+      width: 224px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.12em;
+    }
+    .nav-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--sub);
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--card); color: var(--text); }
+    .nav-btn.active { background: var(--elev); color: var(--text); font-weight: 600; }
+    body.light .nav-btn.active { background: #E6EEFD; color: #1D63ED; }
+    .status-box {
+      margin-top: auto;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    main { flex: 1; padding: 24px 28px; overflow-y: auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--sub); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); color: var(--on-accent); }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--elev); border-color: var(--border-strong); }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    input[type="text"] {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--sec);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--sub); word-break: break-all; }
+    @media (max-width: 720px) {
+      aside { display: none; }
+      main { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M16 42L28 18H68V8L90 28L68 48V36H37L30 49Z" fill="var(--accent)"/>
+          <path d="M84 58L72 82H32V92L10 72L32 52V64H63L70 51Z" fill="var(--sub)"/>
+        </svg>
+        <span>SHARE ANY</span>
+      </div>
+      <button class="nav-btn active">Home</button>
+      <button class="nav-btn" onclick="document.getElementById('connectCard').scrollIntoView({behavior:'smooth'})">Connect Session</button>
+      <button class="nav-btn" onclick="document.getElementById('verifyCard').scrollIntoView({behavior:'smooth'})">Verify SHA-256</button>
+      <div class="status-box">
+        <span class="dot"></span>
+        <div>
+          <div style="font-weight:600">Online</div>
+          <div style="color:var(--muted);font-size:11px" id="platformText">Ready to share</div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div>
+          <h1>SHARE ANY Desktop</h1>
+          <p class="subtitle">Share Anything. Anywhere. Direct local Wi-Fi and HTTPS browser transfers.</p>
+        </div>
+        <button class="btn btn-secondary" onclick="toggleTheme()">Toggle Theme</button>
+      </div>
+
+      <section class="hero">
+        <div class="label">Cross-Platform Transfer</div>
+        <h2 style="margin:0 0 6px;font-size:22px">Share Files Across Devices</h2>
+        <p class="subtitle">Fast, verified peer-to-browser transfers across Android, Windows, macOS, Linux, and Web.</p>
+        <div class="row">
+          <button class="btn btn-primary" onclick="document.getElementById('sessionUrl').focus()">Open Transfer Link</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('hashPath').focus()">Verify Integrity</button>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card" id="connectCard">
+          <div class="label">Connect to Active Sender</div>
+          <p class="subtitle" style="margin-bottom:10px">Paste the local Wi-Fi or HTTPS transfer URL shared from Android or another device.</p>
+          <input id="sessionUrl" type="text" placeholder="http://192.168.1.x:8787/s/..." />
+          <div class="row">
+            <button class="btn btn-primary" onclick="openSession()">Connect</button>
+          </div>
+          <p id="sessionNotice" class="mono" style="margin:10px 0 0"></p>
+        </section>
+
+        <section class="card" id="verifyCard">
+          <div class="label">Streaming SHA-256 Verification</div>
+          <p class="subtitle" style="margin-bottom:10px">Verify a downloaded file's integrity using the native desktop streaming hasher.</p>
+          <input id="hashPath" type="text" placeholder="/path/to/downloaded/file" />
+          <div class="row">
+            <button class="btn btn-secondary" onclick="verifyHash()">Compute SHA-256</button>
+          </div>
+          <p id="hashResult" class="mono" style="margin:10px 0 0"></p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+    }
+
+    function openSession() {
+      const val = document.getElementById("sessionUrl").value.trim();
+      const notice = document.getElementById("sessionNotice");
+      if (!val || (!val.startsWith("http://") && !val.startsWith("https://"))) {
+        notice.textContent = "Enter a valid http:// or https:// SHARE ANY session link.";
+        return;
+      }
+      notice.textContent = "Opening " + val;
+      window.location.href = val;
+    }
+
+    async function verifyHash() {
+      const p = document.getElementById("hashPath").value.trim();
+      const out = document.getElementById("hashResult");
+      if (!p) {
+        out.textContent = "Enter a file path to hash.";
+        return;
+      }
+      const invoke = window.__TAURI__?.core?.invoke;
+      if (!invoke) {
+        out.textContent = "Native streaming SHA-256 runs inside the installed SHARE ANY desktop app.";
+        return;
+      }
+      out.textContent = "Hashing...";
+      try {
+        const digest = await invoke("compute_file_sha256", { path: p });
+        out.textContent = "SHA-256: " + digest;
+      } catch (e) {
+        out.textContent = "Error: " + String(e);
+      }
+    }
+
+    (async function initPlatform() {
+      const el = document.getElementById("platformText");
+      const invoke = window.__TAURI__?.core?.invoke;
+      if (invoke) {
+        try {
+          el.textContent = await invoke("get_platform_info");
+        } catch {}
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -68,7 +68,14 @@ jobs:
       - name: Verify required protocol and project files exist
         run: |
           test -f shared-protocol/PROTOCOL.md
+          test -f desktop/src-tauri/build.rs
+          test -f desktop/src-tauri/Cargo.toml
           test -f desktop/src-tauri/tauri.conf.json
+          test -f desktop/src-tauri/capabilities/default.json
+          test -f desktop/src-tauri/icons/icon.png
+          test -f desktop/src-tauri/icons/icon.ico
+          test -f desktop/src-tauri/icons/icon.icns
+          test -f web-receiver/index.html
           test -f app/build.gradle.kts
           test -f README.md
 
