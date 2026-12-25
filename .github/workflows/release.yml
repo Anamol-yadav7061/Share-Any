@@ -21,6 +21,8 @@ on:
       - ".github/workflows/build-macos.yml"
       - ".github/workflows/build-linux.yml"
       - ".github/scripts/generate-release-notes.mjs"
+    tags:
+      - "v*.*.*"
   workflow_dispatch:
     inputs:
       tag:
@@ -34,7 +36,7 @@ permissions:
 
 concurrency:
   group: release-${{ github.workflow }}-${{ (github.event_name == 'push' && github.ref_type == 'branch') && 'latest' || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' && github.ref_type == 'branch' }}
 
 jobs:
   verify:
