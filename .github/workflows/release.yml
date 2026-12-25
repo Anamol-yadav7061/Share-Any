@@ -2,20 +2,38 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*.*.*"
+    branches:
+      - main
+    paths:
+      - "app/**"
+      - "desktop/**"
+      - "web-receiver/**"
+      - "shared-protocol/**"
+      - "gradle/**"
+      - "gradlew"
+      - "gradlew.bat"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/release.yml"
+      - ".github/workflows/build-android.yml"
+      - ".github/workflows/build-windows.yml"
+      - ".github/workflows/build-macos.yml"
+      - ".github/workflows/build-linux.yml"
+      - ".github/scripts/generate-release-notes.mjs"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Semantic version tag to publish (e.g. v1.0.0 or v1.1.0-beta.1)"
+        description: "Release tag to publish (e.g. v1.0.1). Leave empty to update the rolling 'latest' release."
         type: string
-        required: true
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.workflow }}-${{ (github.event_name == 'push' && github.ref_type == 'branch') && 'latest' || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,6 +44,7 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
       is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
       make_latest: ${{ steps.meta.outputs.make_latest }}
+      rolling: ${{ steps.meta.outputs.rolling }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,25 +56,43 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate semantic version tag
+      - name: Resolve release tag
         id: meta
         env:
           INPUT_TAG: ${{ inputs.tag }}
           REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          TAG="${INPUT_TAG:-$REF_NAME}"
+          TAG="${INPUT_TAG:-}"
+          if [ -z "$TAG" ] && [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
+            TAG="$REF_NAME"
+          fi
+
+          if [ -z "$TAG" ]; then
+            # Push to main (or manual run without tag): publish/update rolling "latest" release.
+            echo "tag=latest" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
+            echo "make_latest=true" >> "$GITHUB_OUTPUT"
+            echo "rolling=true" >> "$GITHUB_OUTPUT"
+            echo "Detected rolling latest release from main push/manual run."
+            exit 0
+          fi
+
           if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "tag=$TAG" >> "$GITHUB_OUTPUT"
             echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
             echo "make_latest=true" >> "$GITHUB_OUTPUT"
+            echo "rolling=false" >> "$GITHUB_OUTPUT"
             echo "Detected stable release tag: $TAG"
           elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(alpha|beta|rc|pre)\.[0-9]+$ ]]; then
             echo "tag=$TAG" >> "$GITHUB_OUTPUT"
             echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
             echo "make_latest=false" >> "$GITHUB_OUTPUT"
+            echo "rolling=false" >> "$GITHUB_OUTPUT"
             echo "Detected pre-release tag: $TAG"
           else
-            echo "::error::Invalid version tag '$TAG'. Use vX.Y.Z or vX.Y.Z-(alpha|beta|rc|pre).N"
+            echo "::error::Invalid version tag '$TAG'. Use vX.Y.Z, vX.Y.Z-(alpha|beta|rc|pre).N, or leave empty for rolling 'latest'."
             exit 1
           fi
 
@@ -155,7 +192,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.verify.outputs.tag }}
-          name: "SHARE ANY ${{ needs.verify.outputs.tag }}"
+          name: ${{ needs.verify.outputs.rolling == 'true' && 'SHARE ANY Latest (Auto Build)' || format('SHARE ANY {0}', needs.verify.outputs.tag) }}
           body_path: release-notes.md
           prerelease: ${{ needs.verify.outputs.is_prerelease == 'true' }}
           make_latest: ${{ needs.verify.outputs.make_latest }}

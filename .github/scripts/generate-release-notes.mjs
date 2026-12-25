@@ -75,6 +75,7 @@ function classifyPlatform(name) {
 
 const args = parseArgs(process.argv);
 const tag = args.tag || "v1.0.0";
+const isRolling = tag === "latest";
 const repo = args.repo || "";
 const distDir = args.dist || "dist";
 const isPrerelease = args.prerelease === "true";
@@ -113,11 +114,14 @@ const compareLine =
     ? `\n**Full Changelog**: https://github.com/${repo}/compare/${prevTag}...${tag}\n`
     : "";
 
-const markdown = `# SHARE ANY ${tag}${isPrerelease ? " (Pre-release)" : ""}
+const rollingSha = process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0,7) : "local";
+const markdown = `# SHARE ANY ${isRolling ? "Latest (Auto Build)" : tag}${isPrerelease ? " (Pre-release)" : ""}
 
 ## What's New
 ${
-  isPrerelease
+  isRolling
+    ? `Rolling latest build of **SHARE ANY** — automatically built from the newest changes on \`main\` (commit \`${rollingSha}\`). This release is updated automatically whenever new changes are pushed.`
+    : isPrerelease
     ? `This pre-release build (\`${tag}\`) is intended for testing and validation before a stable release.`
     : `Stable release \`${tag}\` of **SHARE ANY** — universal online and offline file sharing where receivers never need the app installed.`
 }
