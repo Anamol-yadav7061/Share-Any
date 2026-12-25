@@ -21,8 +21,6 @@ on:
       - ".github/workflows/build-macos.yml"
       - ".github/workflows/build-linux.yml"
       - ".github/scripts/generate-release-notes.mjs"
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       tag:
