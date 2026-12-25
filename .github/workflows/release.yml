@@ -188,11 +188,20 @@ jobs:
             --prerelease "$IS_PRERELEASE" \
             --out release-notes.md
 
+      - name: Move rolling latest tag to current commit
+        if: needs.verify.outputs.rolling == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -fa latest -m "Latest auto-build from ${GITHUB_SHA}"
+          git push -f origin latest
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.verify.outputs.tag }}
           name: ${{ needs.verify.outputs.rolling == 'true' && 'SHARE ANY Latest (Auto Build)' || format('SHARE ANY {0}', needs.verify.outputs.tag) }}
+          target_commitish: ${{ github.sha }}
           body_path: release-notes.md
           prerelease: ${{ needs.verify.outputs.is_prerelease == 'true' }}
           make_latest: ${{ needs.verify.outputs.make_latest }}
